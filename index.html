@@ -2,6 +2,35 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>
+  (function () {
+    const ua = navigator.userAgent || "";
+    const isChrome = /Chrome/i.test(ua) && !/MiuiBrowser|YaBrowser|Edg|OPR|SamsungBrowser|UCBrowser|wv|Telegram|Viber|Instagram|FBAN|FBAV/i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+
+    if (!isChrome && isAndroid) {
+      const cleanUrl = window.location.href.replace(/^https?:\/\//, "");
+      const chromeIntent = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+
+      window.location.href = chromeIntent;
+
+      window.addEventListener("DOMContentLoaded", () => {
+        document.body.innerHTML = `
+          <div style="font-family: sans-serif; text-align: center; padding: 50px 20px; max-width: 420px; margin: 0 auto; color: #fff;">
+            <h2 style="margin-bottom: 12px;">Откройте поздравление в Google Chrome</h2>
+            <p style="color: #cbd5e1; margin-bottom: 24px;">Текущий браузер не поддерживает корректную работу 3D-модели и звука.</p>
+            <a href="${chromeIntent}" style="display: inline-block; background: #1a73e8; color: #fff; text-decoration: none; padding: 14px 24px; border-radius: 8px; font-weight: bold; font-size: 16px;">
+              Открыть в Google Chrome
+            </a>
+            <p style="color: #94a3b8; font-size: 13px; margin-top: 20px;">
+              Если кнопка не сработала: нажмите на <b>три точки</b> (или меню внизу) и выберите <b>«Открыть в Chrome»</b>.
+            </p>
+          </div>
+        `;
+      });
+    }
+  })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>С Новым 2027 годом!</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
