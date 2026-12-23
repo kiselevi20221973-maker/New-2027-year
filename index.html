@@ -14,7 +14,6 @@ function enableSound() {
 }
 function unlockMusic(event) {
   // The music button handles its own click to avoid toggling twice.
-  if (event.target.closest?.('#music')) return;
   enableSound();
 }
 try {
@@ -48,8 +47,6 @@ h1{margin:0;font-size:clamp(1.9rem,8.5vw,2.8rem);color:var(--gold);text-shadow:0
 button{font:700 1.15rem "Cormorant Garamond",Georgia,serif;color:var(--ink);background:#071126d0;border:1px solid var(--gold);border-radius:4px;padding:12px 30px;margin-top:14px;cursor:pointer}
 [hidden]{display:none}
 
-#music{display:block;margin:10px auto 0;padding:9px 16px;font-size:1.04rem;color:var(--gold);border-color:#e3c17c88;border-radius:20px}
-#music[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -65,7 +62,6 @@ button{font:700 1.15rem "Cormorant Garamond",Georgia,serif;color:var(--ink);back
 <div class="sign">Дед Мороз</div>
 </div>
 <button id="btn">Послушать Деда Мороза</button>
-<button type="button" id="music" aria-pressed="false">Включить музыку</button>
 <p id="note" role="status"></p>
 <details style="margin-top:8px;font-size:.72rem;opacity:.62;text-shadow:0 1px 3px #000"><summary style="cursor:pointer;list-style:none">Источник 3D-модели</summary><p>«<a style="color:inherit" href="https://sketchfab.com/3d-models/santa-claus-83daad8419594199969362c5a5199235">Santa Claus</a>», автор <a style="color:inherit" href="https://sketchfab.com/andrettia">andrettia</a>, лицензия <a style="color:inherit" href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Доработка и анимация: физико-инженерный факультет, 1 курс, 2 группа.</p></details>
 </main>
@@ -81,30 +77,23 @@ const cues=[...full.querySelectorAll('p')].flatMap(p=>p.textContent.replace('Д�
  return w.map(x=>{const t=v[Math.floor(c/sum*v.length)];c+=syl(x);return[x,t]})});
 let on=false,cur=-1;
 // Фоновая музыка звучит независимо от записи и её субтитров.
-const musicButton = $('music');
 const normalLevel = 0.38;
 const quietLevel = 0.065;
 let musicReady = false;
 let gain, track;
 
-function showMusicState() {
-  const audible = musicEnabled && context.state === 'running';
-  musicButton.textContent = audible ? 'Выключить музыку' : 'Включить музыку';
-  musicButton.setAttribute('aria-pressed', String(audible));
-}
 
 function setMusicLevel() {
   if (!gain) return;
   const volume = gain.gain;
   const now = context.currentTime;
-  const target = !musicEnabled ? 0 : on ? quietLevel : normalLevel;
+  const target = on ? quietLevel : normalLevel;
   volume.cancelScheduledValues(now);
-  volume.setTargetAtTime(target, now, !musicEnabled || on ? .045 : .30);
+  volume.setTargetAtTime(target, now, on ? .045 : .30);
 }
 
 function unavailable() {
   musicEnabled = false;
-  musicButton.hidden = true;
   if (context) context.close().catch(() => {});
 }
 
@@ -113,9 +102,7 @@ async function prepareMusic(source) {
     gain = context.createGain();
     gain.gain.value = 0;
     gain.connect(context.destination);
-    context.onstatechange = showMusicState;
     enableSound();
-    showMusicState();
     const response = await fetch(source);
     const buffer = await context.decodeAudioData(await response.arrayBuffer());
     track = context.createBufferSource();
@@ -123,20 +110,14 @@ async function prepareMusic(source) {
     track.loop = true;
     track.connect(gain);
     track.start();
+    enableSound();
     musicReady = true;
     setMusicLevel();
-    showMusicState();
   } catch {
     unavailable();
   }
 }
 
-musicButton.onclick = () => {
-  musicEnabled = !(musicEnabled && context.state === 'running');
-  enableSound();
-  setMusicLevel();
-  showMusicState();
-};
 
 let playRequest = 0;
 function end(done) {
